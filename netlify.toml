@@ -1,0 +1,9 @@
+# Netlify config — tells Netlify where the frontend files live
+[build]
+  publish = "frontend"
+
+# Redirect all 404s to index (optional, for single page fallback)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noticeboard — Perai Village</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .posts-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .post-card { display: flex; flex-direction: column; gap: 0.4rem; }
+    .post-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .post-title { font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+    .post-meta  { font-size: 12px; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .post-body  { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+    .post-footer { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+    .like-btn {
+      background: none; border: 0.5px solid var(--border);
+      border-radius: 20px; padding: 4px 14px;
+      font-size: 13px; cursor: pointer; font-family: var(--font-body);
+      display: flex; align-items: center; gap: 5px;
+      color: var(--text-muted); transition: var(--transition);
+    }
+    .like-btn:hover { border-color: #D85A30; color: #D85A30; }
+    .like-btn.liked { background: #FEE2D5; border-color: #D85A30; color: #D85A30; }
+
+    .toggle-comments {
+      background: none; border: none; font-size: 13px;
+      color: var(--text-muted); cursor: pointer; font-family: var(--font-body);
+      display: flex; align-items: center; gap: 5px;
+      padding: 4px 0; transition: color var(--transition);
+    }
+    .toggle-comments:hover { color: var(--green-main); }
+
+    .comments-section {
+      margin-top: 0.75rem;
+      border-top: 0.5px solid var(--border);
+      padding-top: 0.75rem;
+      display: none;
+    }
+    .comments-section.open { display: block; }
+    .comment {
+      font-size: 13px; padding: 6px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .comment:last-of-type { border-bottom: none; }
+    .comment-author { font-weight: 600; }
+    .comment-text   { color: var(--text-muted); }
+    .comment-row    { display: flex; gap: 8px; margin-top: 10px; }
+    .comment-input  {
+      flex: 1; background: var(--bg-muted);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 7px 12px;
+      font-size: 13px; color: var(--text);
+      font-family: var(--font-body); outline: none;
+    }
+    .comment-input:focus { border-color: var(--green-mid); }
+    .comment-submit {
+      background: none; border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: 7px 16px;
+      font-size: 13px; cursor: pointer; font-family: var(--font-body);
+      transition: var(--transition);
+    }
+    .comment-submit:hover { background: var(--bg-muted); }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="../index.html">Perai <span>Village</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="noticeboard.html" class="active">Noticeboard</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="post.html">New Post</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Community Noticeboard</h1>
+    <p>Announcements, news and updates from Perai Village</p>
+  </div>
+</section>
+
+<main class="page-wrap">
+
+  <div class="filter-tabs" id="filter-tabs">
+    <button class="filter-tab active" data-cat="all">All</button>
+    <button class="filter-tab" data-cat="general">General</button>
+    <button class="filter-tab" data-cat="meeting">Meeting</button>
+    <button class="filter-tab" data-cat="health">Health</button>
+    <button class="filter-tab" data-cat="market">Market</button>
+    <button class="filter-tab" data-cat="event">Event</button>
+  </div>
+
+  <div class="posts-list" id="posts-list">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <strong>Perai Village</strong> · The Gambia · Community Noticeboard
+</footer>
+
+<script src="../js/api.js"></script>
+<script>
+  let allPosts = [];
+  let activeCategory = 'all';
+
+  async function loadPosts() {
+    const container = document.getElementById('posts-list');
+    try {
+      allPosts = await apiFetch('/posts');
+      renderPosts();
+    } catch {
+      container.innerHTML = `<div class="empty"><p>Could not load posts. Please check the backend is running.</p></div>`;
+    }
+  }
+
+  function renderPosts() {
+    const container = document.getElementById('posts-list');
+    const filtered = activeCategory === 'all'
+      ? allPosts
+      : allPosts.filter(p => p.category === activeCategory);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>No posts in this category yet.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(p => `
+      <div class="card post-card" id="post-${p._id}">
+        <span class="tag tag-${p.category}">${TAG_LABELS[p.category] || p.category}</span>
+        <div class="post-card-header">
+          <div class="post-title">${p.title}</div>
+        </div>
+        <div class="post-meta">${p.author} · ${formatDate(p.createdAt)}</div>
+        <div class="post-body">${p.body}</div>
+        <div class="post-footer">
+          <button class="like-btn ${p._liked ? 'liked' : ''}" onclick="likePost('${p._id}', this)">
+            ♥ <span class="like-count">${p.likes}</span>
+          </button>
+          <button class="toggle-comments" onclick="toggleComments('${p._id}')">
+            💬 ${p.comments.length} ${p.comments.length === 1 ? 'reply' : 'replies'}
+          </button>
+        </div>
+        <div class="comments-section" id="comments-${p._id}">
+          <div id="comment-list-${p._id}">
+            ${p.comments.map(c => `
+              <div class="comment">
+                <span class="comment-author">${c.author}:</span>
+                <span class="comment-text"> ${c.text}</span>
+              </div>`).join('')}
+          </div>
+          <div class="comment-row">
+            <input class="comment-input" id="cin-${p._id}" placeholder="Add a reply…" />
+            <button class="comment-submit" onclick="submitComment('${p._id}')">Reply</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function likePost(id, btn) {
+    if (btn.classList.contains('liked')) return;
+    try {
+      const updated = await apiFetch(`/posts/${id}/like`, { method: 'PUT' });
+      btn.classList.add('liked');
+      btn.querySelector('.like-count').textContent = updated.likes;
+      const post = allPosts.find(p => p._id === id);
+      if (post) { post.likes = updated.likes; post._liked = true; }
+    } catch { showToast('Could not like post.'); }
+  }
+
+  function toggleComments(id) {
+    const section = document.getElementById('comments-' + id);
+    section.classList.toggle('open');
+  }
+
+  async function submitComment(id) {
+    const input  = document.getElementById('cin-' + id);
+    const text   = input.value.trim();
+    if (!text) return;
+    const author = prompt('Your name:');
+    if (!author || !author.trim()) return;
+    try {
+      const updated = await apiFetch(`/posts/${id}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ author: author.trim(), text })
+      });
+      input.value = '';
+      const list = document.getElementById('comment-list-' + id);
+      const newComment = updated.comments[updated.comments.length - 1];
+      const div = document.createElement('div');
+      div.className = 'comment';
+      div.innerHTML = `<span class="comment-author">${newComment.author}:</span> <span class="comment-text">${newComment.text}</span>`;
+      list.appendChild(div);
+      showToast('Reply posted!');
+    } catch { showToast('Could not post reply.'); }
+  }
+
+  // Filter tabs
+  document.getElementById('filter-tabs').addEventListener('click', e => {
+    if (!e.target.matches('.filter-tab')) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    activeCategory = e.target.dataset.cat;
+    renderPosts();
+  });
+
+  loadPosts();
+</script>
+</body>
+</html>

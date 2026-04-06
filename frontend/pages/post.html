@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Post — Perai Village</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .post-form-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .post-form-card {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .post-form-card h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+    .form-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .success-msg {
+      text-align: center;
+      padding: 2rem;
+      display: none;
+    }
+    .success-msg h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--green-main);
+      margin-bottom: 0.5rem;
+    }
+    .success-icon { font-size: 48px; margin-bottom: 1rem; }
+    .tips {
+      background: var(--green-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .tips h3 { font-size: 14px; font-weight: 600; color: var(--green-dark); margin-bottom: 0.5rem; }
+    .tips ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .tips ul li { font-size: 13px; color: var(--green-dark); opacity: 0.85; }
+    .tips ul li::before { content: '✓ '; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="../index.html">Perai <span>Village</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="noticeboard.html">Noticeboard</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="post.html" class="active">New Post</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Share a Notice</h1>
+    <p>Post an announcement for the whole village to see</p>
+  </div>
+</section>
+
+<main class="page-wrap">
+  <div class="post-form-wrap">
+
+    <div class="tips">
+      <h3>Tips for a good notice</h3>
+      <ul>
+        <li>Use a clear, specific title</li>
+        <li>Include all important details (time, place, who to contact)</li>
+        <li>Choose the right category so people can find it</li>
+        <li>Be respectful and use appropriate language</li>
+      </ul>
+    </div>
+
+    <div class="post-form-card">
+      <h2>New notice</h2>
+
+      <div id="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your name *</label>
+            <input type="text" id="p-author" placeholder="e.g. Alkalo Joof" />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="p-category">
+              <option value="general">General</option>
+              <option value="meeting">Meeting</option>
+              <option value="health">Health</option>
+              <option value="market">Market</option>
+              <option value="event">Event</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="p-title" placeholder="Write a clear, short title…" />
+        </div>
+
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea id="p-body" rows="5" placeholder="Write your full announcement here. Include all the details villagers need to know…"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="submitPost()">Post to noticeboard</button>
+          <a href="noticeboard.html" class="btn btn-outline">Cancel</a>
+        </div>
+      </div>
+
+      <div class="success-msg" id="success-msg">
+        <div class="success-icon">✅</div>
+        <h3>Notice posted!</h3>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Your announcement has been shared with the village.</p>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <a href="noticeboard.html" class="btn btn-primary">View noticeboard</a>
+          <button class="btn btn-outline" onclick="resetForm()">Post another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <strong>Perai Village</strong> · The Gambia · Community Noticeboard
+</footer>
+
+<script src="../js/api.js"></script>
+<script>
+  async function submitPost() {
+    const author   = document.getElementById('p-author').value.trim();
+    const title    = document.getElementById('p-title').value.trim();
+    const body     = document.getElementById('p-body').value.trim();
+    const category = document.getElementById('p-category').value;
+
+    if (!author || !title || !body) {
+      showToast('Please fill in all required fields.');
+      return;
+    }
+
+    try {
+      await apiFetch('/posts', {
+        method: 'POST',
+        body: JSON.stringify({ author, title, body, category })
+      });
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('success-msg').style.display  = 'block';
+    } catch {
+      showToast('Could not post notice. Is the backend running?');
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('p-author').value  = '';
+    document.getElementById('p-title').value   = '';
+    document.getElementById('p-body').value    = '';
+    document.getElementById('form-section').style.display = 'block';
+    document.getElementById('success-msg').style.display  = 'none';
+  }
+</script>
+</body>
+</html>
