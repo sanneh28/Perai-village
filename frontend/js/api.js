@@ -1,7 +1,7 @@
 // ── API Configuration ───────────────────────────────────────────────────────
 // Change this to your Render backend URL when deployed
 // e.g. const API_BASE = 'https://perai-village-api.onrender.com/api';
-const API_BASE = 'http://192.168.1.104:3000/api';
+const API_BASE = 'http://localhost:3000/api';
 
 // ── API Helper ──────────────────────────────────────────────────────────────
 async function apiFetch(path, options = {}) {
