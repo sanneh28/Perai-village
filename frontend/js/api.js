@@ -1,7 +1,7 @@
 // ── API Configuration ───────────────────────────────────────────────────────
 // Change this to your Render backend URL when deployed
 // e.g. const API_BASE = 'https://perai-village-api.onrender.com/api';
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = 'http://192.168.1.100:3000/api';
 
 // ── API Helper ──────────────────────────────────────────────────────────────
 async function apiFetch(path, options = {}) {
@@ -63,4 +63,21 @@ const TAG_LABELS = {
   market: 'Market',   meeting: 'Meeting'
 };
 
-document.addEventListener('DOMContentLoaded', setActiveNav);
+document.addEventListener('DOMContentLoaded', () => {
+  setActiveNav();
+
+  const toggle = document.getElementById('nav-toggle');
+  const links  = document.getElementById('nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      toggle.textContent = open ? '✕' : '☰';
+    });
+    links.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        links.classList.remove('open');
+        toggle.textContent = '☰';
+      });
+    });
+  }
+});

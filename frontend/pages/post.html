@@ -18,7 +18,7 @@
     }
     .post-form-card h2 {
       font-family: var(--font-display);
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 500;
       margin-bottom: 1.5rem;
     }
@@ -45,9 +45,9 @@
       padding: 1.25rem 1.5rem;
       margin-bottom: 1.5rem;
     }
-    .tips h3 { font-size: 14px; font-weight: 600; color: var(--green-dark); margin-bottom: 0.5rem; }
+    .tips h3 { font-size: 15px; font-weight: 600; color: var(--green-dark); margin-bottom: 0.5rem; }
     .tips ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-    .tips ul li { font-size: 13px; color: var(--green-dark); opacity: 0.85; }
+    .tips ul li { font-size: 14px; color: var(--green-dark); opacity: 0.85; }
     .tips ul li::before { content: '✓ '; font-weight: 600; }
   </style>
 </head>
@@ -56,7 +56,8 @@
 <nav class="nav">
   <div class="nav-inner">
     <a class="nav-logo" href="../index.html">Perai <span>Village</span></a>
-    <ul class="nav-links">
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links" id="nav-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="noticeboard.html">Noticeboard</a></li>
       <li><a href="events.html">Events</a></li>
